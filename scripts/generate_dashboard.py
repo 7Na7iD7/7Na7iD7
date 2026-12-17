@@ -210,6 +210,7 @@ def rounded_rect(x: float, y: float, w: float, h: float, fill: str = "url(#card)
 
 
 def render_dashboard(data: dict[str, Any], demo: bool = False) -> str:
+    """Render a live, space-inspired glass dashboard; all displayed metrics come from GitHub data."""
     username = esc(data["username"])
     name = esc(data.get("name") or data["username"])
     followers = int(data.get("followers", 0))
@@ -225,179 +226,192 @@ def render_dashboard(data: dict[str, Any], demo: bool = False) -> str:
     last_push = data.get("last_push")
     created = data.get("created_at", "")[:4] or "—"
     updated = esc(data.get("updated_label", "LIVE SYNC"))
+    top_repos: list[dict[str, Any]] = data.get("top_repos", [])[:3]
 
     parts: list[str] = []
-    parts.append('''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1240 760" role="img" aria-labelledby="title desc">
-<title id="title">NA7 Live GitHub Dashboard</title>
-<desc id="desc">A live glassmorphism GitHub dashboard showing public profile metrics, contribution activity, and programming language composition.</desc>
+    parts.append('''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 850" role="img" aria-labelledby="title desc">
+<title id="title">NA7 — Deep Space GitHub Dashboard</title>
+<desc id="desc">A live, space-inspired glass dashboard with GitHub contributions, repository stars, followers, programming languages, streak, and top repositories.</desc>
 <defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#050B15"/><stop offset=".52" stop-color="#071B24"/><stop offset="1" stop-color="#10152D"/></linearGradient>
-  <linearGradient id="frame" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#173A49" stop-opacity=".94"/><stop offset=".48" stop-color="#101D31" stop-opacity=".94"/><stop offset="1" stop-color="#17254B" stop-opacity=".96"/></linearGradient>
-  <linearGradient id="card" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1A3946" stop-opacity=".78"/><stop offset="1" stop-color="#101A2D" stop-opacity=".88"/></linearGradient>
-  <linearGradient id="aqua" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B7F5F0"/><stop offset=".48" stop-color="#85CED1"/><stop offset="1" stop-color="#2995A1"/></linearGradient>
-  <linearGradient id="blue" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#85CED1"/><stop offset="1" stop-color="#6589E8"/></linearGradient>
-  <radialGradient id="nebula"><stop offset="0" stop-color="#38C9D0" stop-opacity=".20"/><stop offset=".55" stop-color="#2674A5" stop-opacity=".08"/><stop offset="1" stop-color="#0A1322" stop-opacity="0"/></radialGradient>
-  <radialGradient id="planet"><stop offset="0" stop-color="#B7F5F0" stop-opacity=".6"/><stop offset=".3" stop-color="#85CED1" stop-opacity=".24"/><stop offset="1" stop-color="#85CED1" stop-opacity="0"/></radialGradient>
-  <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="22"/></filter>
-  <clipPath id="heatClip"><rect x="388" y="372" width="756" height="104" rx="8"/></clipPath>
+  <linearGradient id="space" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#030711"/><stop offset=".48" stop-color="#071A24"/><stop offset="1" stop-color="#0A1024"/></linearGradient>
+  <radialGradient id="nebulaA"><stop offset="0" stop-color="#25C7D1" stop-opacity=".30"/><stop offset=".42" stop-color="#147B9A" stop-opacity=".13"/><stop offset="1" stop-color="#071A24" stop-opacity="0"/></radialGradient>
+  <radialGradient id="nebulaB"><stop offset="0" stop-color="#7184E8" stop-opacity=".22"/><stop offset="1" stop-color="#071A24" stop-opacity="0"/></radialGradient>
+  <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19404D" stop-opacity=".94"/><stop offset=".48" stop-color="#102434" stop-opacity=".96"/><stop offset="1" stop-color="#141D39" stop-opacity=".96"/></linearGradient>
+  <linearGradient id="glassCard" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#214A59" stop-opacity=".82"/><stop offset="1" stop-color="#111D31" stop-opacity=".90"/></linearGradient>
+  <linearGradient id="aqua" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C9FFFA"/><stop offset=".45" stop-color="#85CED1"/><stop offset="1" stop-color="#2B8794"/></linearGradient>
+  <linearGradient id="cyanBlue" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#85CED1"/><stop offset=".55" stop-color="#42B8D0"/><stop offset="1" stop-color="#7288EF"/></linearGradient>
+  <linearGradient id="violet" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#687EE8"/><stop offset="1" stop-color="#A78BFA"/></linearGradient>
+  <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="18" result="blur"/><feOffset dy="16" result="off"/><feColorMatrix in="off" type="matrix" values="0 0 0 0 0 0 0 0 0 0.02 0 0 0 0 0.04 0 0 0 .58 0"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <clipPath id="chartClip"><rect x="390" y="371" width="450" height="147" rx="8"/></clipPath>
 </defs>''')
-    parts.append('<rect width="1240" height="760" fill="url(#bg)"/>')
-    parts.append('<ellipse cx="1020" cy="105" rx="360" ry="220" fill="url(#nebula)"/>')
-    parts.append('<ellipse cx="180" cy="650" rx="400" ry="260" fill="url(#nebula)"/>')
-    parts.append('<circle cx="1065" cy="85" r="145" fill="url(#planet)"/>')
-    parts.append('<path d="M-30 470 C190 260 290 240 455 330 S820 560 1270 170" fill="none" stroke="#29C6D0" stroke-opacity=".22" stroke-width="2" filter="url(#glow)"/>')
-    parts.append('<path d="M-50 520 C180 320 310 300 500 390 S870 620 1270 260" fill="none" stroke="#6589E8" stroke-opacity=".14" stroke-width="1.5"/>')
-
+    parts.append('<rect width="1400" height="850" fill="url(#space)"/>')
+    parts.append('<ellipse cx="1090" cy="170" rx="390" ry="270" fill="url(#nebulaA)"/>')
+    parts.append('<ellipse cx="210" cy="690" rx="420" ry="300" fill="url(#nebulaB)"/>')
+    # Star field and orbital trails.
     rng = random.Random(2027)
-    for _ in range(125):
-        sx = rng.randint(8, 1232)
-        sy = rng.randint(8, 752)
-        sr = rng.choice([0.7, 0.9, 1.1, 1.4, 1.8])
-        so = rng.uniform(0.18, 0.72)
-        parts.append(f'<circle cx="{sx}" cy="{sy}" r="{sr}" fill="#DDFBFF" opacity="{so:.2f}"/>')
+    for _ in range(185):
+        sx, sy = rng.randint(8, 1392), rng.randint(8, 842)
+        sr = rng.choice([.6, .8, 1.0, 1.3, 1.7])
+        opacity = rng.uniform(.18, .78)
+        parts.append(f'<circle cx="{sx}" cy="{sy}" r="{sr}" fill="#DDFBFF" opacity="{opacity:.2f}"/>')
+    parts.append('<path d="M-80 530 C170 230 340 190 535 320 S985 655 1470 175" fill="none" stroke="#22C8D2" stroke-opacity=".35" stroke-width="2.2" filter="url(#glow)"/>')
+    parts.append('<path d="M-80 600 C190 320 380 280 590 420 S1040 720 1480 300" fill="none" stroke="#6888E9" stroke-opacity=".19" stroke-width="1.5"/>')
+    parts.append('<ellipse cx="1125" cy="125" rx="112" ry="54" fill="none" stroke="#85CED1" stroke-opacity=".18" stroke-width="2" transform="rotate(-22 1125 125)"/>')
+    parts.append('<circle cx="1125" cy="125" r="47" fill="url(#nebulaA)"/>')
+    parts.append('<circle cx="1215" cy="89" r="3" fill="#B8FFFA" filter="url(#glow)"/>')
 
-    # Main glass frame and top bar.
-    parts.append('<rect x="34" y="28" width="1172" height="704" rx="30" fill="url(#frame)" stroke="#85CED1" stroke-opacity=".42" stroke-width="1.6"/>')
-    parts.append('<path d="M66 29 H1175" stroke="#C1FFFF" stroke-opacity=".22" stroke-width="1"/>')
-    parts.append(text(68, 68, "NA7  /  DEVELOPER INTELLIGENCE", 13, "#85CED1", 700, letter=2.2))
-    parts.append(text(68, 96, "GitHub Analytics", 25, "#F0FFFF", 700))
-    parts.append(text(1170, 68, "LIVE PROFILE DATA", 11, "#85CED1", 700, "end", letter=1.8))
-    parts.append('<circle cx="1022" cy="91" r="4" fill="#75E6CF" filter="url(#glow)"/>')
-    parts.append(text(1170, 96, updated, 11, "#A5C7D0", 500, "end"))
-    parts.append('<path d="M68 118 H1172" stroke="#85CED1" stroke-opacity=".18"/>')
+    # Layered glass panels create the floating / dimensional look.
+    parts.append('<g transform="translate(34 -30) rotate(3 700 425)" opacity=".55"><rect x="112" y="151" width="1180" height="610" rx="34" fill="#0E2635" stroke="#85CED1" stroke-opacity=".30" stroke-width="2"/></g>')
+    parts.append('<g transform="translate(-5 38) rotate(-2.5 700 425)" opacity=".40"><rect x="112" y="151" width="1180" height="610" rx="34" fill="#101A35" stroke="#7288EF" stroke-opacity=".32" stroke-width="2"/></g>')
+    parts.append('<g transform="matrix(1,-0.025,0.055,1,-7,44)" filter="url(#shadow)">')
+    parts.append('<rect x="100" y="118" width="1200" height="620" rx="30" fill="url(#glass)" stroke="#A8F5F1" stroke-opacity=".56" stroke-width="2"/>')
+    parts.append('<path d="M130 120 H1260" stroke="#D8FFFF" stroke-opacity=".32" stroke-width="1.4"/>')
+    parts.append('<path d="M102 154 Q102 119 137 119 H1265" fill="none" stroke="#85CED1" stroke-opacity=".45" stroke-width="1.3" filter="url(#glow)"/>')
 
-    # Left identity panel.
-    parts.append(rounded_rect(64, 140, 276, 555, "url(#card)", "#85CED1", .30, 22))
-    parts.append('<circle cx="202" cy="246" r="75" fill="#85CED1" opacity=".08" filter="url(#soft)"/>')
-    parts.append('<circle cx="202" cy="238" r="58" fill="#102D39" stroke="url(#aqua)" stroke-width="2.5"/>')
-    parts.append('<circle cx="202" cy="238" r="49" fill="none" stroke="#85CED1" stroke-opacity=".26" stroke-width="1"/>')
-    parts.append(text(202, 249, "NA7", 32, "#B7F5F0", 800, "middle", letter=1.5))
-    parts.append(text(202, 326, name, 23, "#F3FFFF", 700, "middle"))
-    parts.append(text(202, 352, f"@{username}", 13, "#85CED1", 500, "middle"))
-    parts.append(text(202, 389, "SOFTWARE DEVELOPER", 11, "#A6C8CE", 700, "middle", letter=1.5))
-    parts.append('<path d="M92 414 H312" stroke="#85CED1" stroke-opacity=".18"/>')
-    parts.append(text(92, 448, "CORE STACK", 11, "#85CED1", 700, letter=1.7))
-    stack_pills = [("FLUTTER", "#237C83"), ("PYTHON", "#315E85"), ("RUST", "#735B57"), ("SUPABASE", "#286B59")]
-    for idx, (label, color) in enumerate(stack_pills):
-        x = 92 + (idx % 2) * 112
-        y = 468 + (idx // 2) * 42
-        parts.append(f'<rect x="{x}" y="{y}" width="100" height="28" rx="8" fill="{color}" fill-opacity=".45" stroke="#B7F5F0" stroke-opacity=".16"/>')
-        parts.append(text(x + 50, y + 19, label, 10, "#E6FFFF", 700, "middle", letter=.8))
-    parts.append('<path d="M92 568 H312" stroke="#85CED1" stroke-opacity=".18"/>')
-    parts.append(text(92, 598, "BUILDING MODE", 10, "#85CED1", 700, letter=1.5))
-    parts.append('<circle cx="101" cy="625" r="5" fill="#75E6CF" filter="url(#glow)"/>')
-    parts.append(text(116, 630, "Always learning. Always building.", 11, "#D3E9EA", 500))
-    parts.append(text(92, 667, f"ON GITHUB SINCE {created}", 10, "#769BA5", 600, letter=1.1))
+    # Header.
+    parts.append(text(137, 160, "NA7  /  DEEP SPACE INTELLIGENCE", 12, "#85CED1", 800, letter=2.1))
+    parts.append(text(137, 194, "GitHub Analytics", 27, "#F1FFFF", 750))
+    parts.append(text(1260, 157, "LIVE PROFILE DATA", 10, "#85CED1", 800, "end", letter=1.8))
+    parts.append('<circle cx="1090" cy="153" r="4.5" fill="#8DFFE1" filter="url(#glow)"/>')
+    parts.append(text(1260, 180, updated, 10, "#A6C8CE", 500, "end"))
+    parts.append('<path d="M137 211 H1260" stroke="#85CED1" stroke-opacity=".22"/>')
+
+    # Left profile rail.
+    parts.append(rounded_rect(130, 232, 220, 470, "url(#glassCard)", "#85CED1", .36, 20))
+    parts.append('<circle cx="240" cy="316" r="66" fill="#5BD6D5" opacity=".11" filter="url(#glow)"/>')
+    parts.append('<circle cx="240" cy="307" r="48" fill="#0D303A" stroke="url(#aqua)" stroke-width="2.7"/>')
+    parts.append('<circle cx="240" cy="307" r="40" fill="none" stroke="#85CED1" stroke-opacity=".30"/>')
+    parts.append(text(240, 318, "NA7", 29, "#C9FFFA", 800, "middle", letter=1.5))
+    parts.append(text(240, 388, name, 20, "#F4FFFF", 750, "middle"))
+    parts.append(text(240, 413, f"@{username}", 12, "#85CED1", 500, "middle"))
+    parts.append(text(240, 448, "SOFTWARE DEVELOPER", 9, "#A5C7CE", 750, "middle", letter=1.4))
+    parts.append('<path d="M157 472 H323" stroke="#85CED1" stroke-opacity=".20"/>')
+    nav_items = [("01", "OVERVIEW"), ("02", "REPOSITORIES"), ("03", "LANGUAGES"), ("04", "ACTIVITY")]
+    for idx, (num, label) in enumerate(nav_items):
+        yy = 507 + idx * 39
+        if idx == 0:
+            parts.append(f'<rect x="150" y="{yy-19}" width="180" height="29" rx="8" fill="#85CED1" fill-opacity=".14" stroke="#85CED1" stroke-opacity=".28"/>')
+        parts.append(text(166, yy, num, 9, "#85CED1", 700))
+        parts.append(text(195, yy, label, 10, "#DDF7F7" if idx == 0 else "#87AAB2", 650, letter=.7))
+    parts.append('<path d="M157 646 H323" stroke="#85CED1" stroke-opacity=".20"/>')
+    parts.append('<circle cx="166" cy="673" r="4.5" fill="#80E8CD" filter="url(#glow)"/>')
+    parts.append(text(180, 677, f"ON GITHUB SINCE {created}", 9, "#A5C7CE", 650, letter=.6))
 
     # KPI cards.
     kpis = [
-        ("VISIBLE CONTRIBUTIONS", short_number(int(contribution_total)) if contribution_total is not None else "N/A", "LAST 12 MONTHS", "#85CED1"),
-        ("REPOSITORY STARS", short_number(stars), "PUBLIC PROJECTS", "#A78BFA"),
-        ("FOLLOWERS", short_number(followers), "GITHUB COMMUNITY", "#68B8E8"),
-        ("PUBLIC REPOSITORIES", short_number(public_repos), "OPEN SOURCE", "#67D6B5"),
+        ("CONTRIBUTIONS", short_number(int(contribution_total)) if contribution_total is not None else "N/A", "LAST 12 MONTHS", "#85CED1"),
+        ("TOTAL STARS", short_number(stars), "PUBLIC REPOSITORIES", "#A78BFA"),
+        ("FOLLOWERS", short_number(followers), "COMMUNITY", "#66BFE0"),
+        ("PUBLIC REPOS", short_number(public_repos), "OPEN SOURCE", "#64D6B2"),
     ]
-    kpi_xs = [360, 568, 776, 984]
+    kpi_xs = [375, 596, 817, 1038]
     for x, (label, value, caption, color) in zip(kpi_xs, kpis):
-        parts.append(rounded_rect(x, 140, 194, 112, "url(#card)", color, .30, 17))
-        parts.append(text(x + 17, 169, label, 9, "#A7C6CD", 700, letter=.8))
-        parts.append(text(x + 17, 211, value, 30, color, 750))
-        parts.append(text(x + 17, 235, caption, 9, "#789CA5", 500, letter=.8))
+        parts.append(rounded_rect(x, 232, 202, 105, "url(#glassCard)", color, .36, 15))
+        parts.append(text(x + 15, 258, label, 9, "#A7C9D0", 750, letter=.8))
+        parts.append(text(x + 15, 299, value, 29, color, 800))
+        parts.append(text(x + 15, 321, caption, 8, "#799DA6", 650, letter=.6))
 
-    # Contribution heatmap card.
-    parts.append(rounded_rect(360, 266, 818, 250, "url(#card)", "#85CED1", .25, 18))
-    parts.append(text(384, 300, "CONTRIBUTION ACTIVITY", 12, "#DDFBFF", 700, letter=1.3))
-    parts.append(text(1152, 300, "52-WEEK OVERVIEW", 10, "#85CED1", 600, "end", letter=1.0))
-    parts.append(text(384, 326, "Daily activity across your visible GitHub contribution calendar", 11, "#8EADB6", 400))
-
-    # Latest 52 weeks (364 contribution days).
-    weeks_to_draw = weeks[-52:] if weeks else []
-    while len(weeks_to_draw) < 52:
-        weeks_to_draw.insert(0, {"contributionDays": []})
-    grid_x, grid_y, cell, gap = 390, 360, 10, 4
-    month_marks: list[tuple[int, str]] = []
-    last_month = None
-    max_daily = 0
-    for col, week in enumerate(weeks_to_draw):
-        days = week.get("contributionDays", [])
-        if days:
-            month = str(days[0].get("date", ""))[5:7]
-            if month and month != last_month:
-                month_marks.append((col, month))
-                last_month = month
-        for row in range(7):
-            day = days[row] if row < len(days) else None
-            count = int(day.get("contributionCount", 0)) if day else 0
-            max_daily = max(max_daily, count)
-            color = contribution_level(count)
-            x = grid_x + col * (cell + gap)
-            y = grid_y + row * (cell + gap)
-            title = f'{day.get("date", "No data")}: {count} contributions' if day else "No contribution data"
-            parts.append(f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="2.5" fill="{color}" stroke="#B7F5F0" stroke-opacity=".08"><title>{esc(title)}</title></rect>')
-    month_names = {"01": "JAN", "02": "FEB", "03": "MAR", "04": "APR", "05": "MAY", "06": "JUN", "07": "JUL", "08": "AUG", "09": "SEP", "10": "OCT", "11": "NOV", "12": "DEC"}
-    for col, month in month_marks:
-        x = grid_x + col * (cell + gap)
-        parts.append(text(x, 475, month_names.get(month, ""), 8, "#789BA4", 600))
-    parts.append(text(1150, 475, "LESS", 8, "#789BA4", 600, "end"))
-    for idx, color in enumerate(["#10252B", "#20535A", "#347F86", "#55ADB1", "#85CED1"]):
-        parts.append(f'<rect x="1080" y="485" width="10" height="8" rx="2" fill="{color}"/>')
-    parts.append(text(1150, 493, "MORE", 8, "#789BA4", 600, "end"))
-
-    # Lower panels: language mix and activity status.
-    parts.append(rounded_rect(360, 530, 500, 165, "url(#card)", "#85CED1", .25, 18))
-    parts.append(text(384, 563, "LANGUAGE COMPOSITION", 12, "#DDFBFF", 700, letter=1.2))
-    parts.append(text(836, 563, "PUBLIC REPOSITORIES", 9, "#789BA4", 600, "end"))
-    bar_x, bar_y, bar_w = 384, 580, 450
-    if language_items and language_total > 0:
-        cursor = bar_x
-        for language, byte_count in language_items:
-            width = max(3.0, bar_w * byte_count / language_total)
-            color = LANG_COLORS.get(language, PALETTE[(len(language) + len(language_items)) % len(PALETTE)])
-            parts.append(f'<rect x="{cursor:.1f}" y="{bar_y}" width="{width:.1f}" height="9" rx="4" fill="{color}"/>')
-            cursor += width
-        for idx, (language, byte_count) in enumerate(language_items):
-            col = idx % 2
-            row = idx // 2
-            x = 384 + col * 220
-            y = 616 + row * 22
-            pct = byte_count / language_total * 100
-            color = LANG_COLORS.get(language, PALETTE[(len(language) + len(language_items)) % len(PALETTE)])
-            parts.append(f'<circle cx="{x + 5}" cy="{y - 4}" r="4" fill="{color}"/>')
-            parts.append(text(x + 16, y, language, 10, "#D6EAEC", 600))
-            parts.append(text(x + 195, y, f"{pct:.1f}%", 10, "#8FAFB6", 500, "end"))
+    # Monthly contribution chart, based on GitHub contribution calendar.
+    parts.append(rounded_rect(375, 352, 490, 218, "url(#glassCard)", "#85CED1", .30, 18))
+    parts.append(text(399, 383, "CONTRIBUTION VELOCITY", 11, "#E2FFFF", 800, letter=1.1))
+    parts.append(text(839, 383, "12 MONTHS", 9, "#85CED1", 700, "end", letter=.8))
+    month_sums: defaultdict[str, int] = defaultdict(int)
+    for week in weeks:
+        for day in week.get("contributionDays", []):
+            date_text = str(day.get("date", ""))
+            if len(date_text) >= 7:
+                month_sums[date_text[:7]] += int(day.get("contributionCount", 0))
+    month_keys = sorted(month_sums)[-12:]
+    chart_x, chart_y, chart_w, chart_h = 405, 414, 420, 112
+    for frac in [0, .33, .66, 1]:
+        yy = chart_y + chart_h * frac
+        parts.append(f'<path d="M{chart_x} {yy:.1f} H{chart_x+chart_w}" stroke="#B7F5F0" stroke-opacity=".10" stroke-dasharray="3 6"/>')
+    if month_keys:
+        vals = [month_sums[k] for k in month_keys]
+        max_val = max(max(vals), 1)
+        points = []
+        bar_width = 19
+        step = chart_w / max(len(vals), 1)
+        for i, val in enumerate(vals):
+            bh = max(3, (val / max_val) * (chart_h - 12))
+            bx = chart_x + i * step + (step - bar_width) / 2
+            by = chart_y + chart_h - bh
+            parts.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bar_width}" height="{bh:.1f}" rx="6" fill="url(#cyanBlue)" opacity=".82"/>')
+            px = chart_x + i * step + step / 2
+            py = chart_y + chart_h - (val / max_val) * (chart_h - 12)
+            points.append((px, py - 4))
+            month_label = datetime.strptime(month_keys[i] + "-01", "%Y-%m-%d").strftime("%b").upper()
+            parts.append(text(px, 545, month_label, 8, "#86AAB2", 600, "middle"))
+        path_d = "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in points)
+        parts.append(f'<path d="{path_d}" fill="none" stroke="#C1FFFA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>')
+        for px, py in points:
+            parts.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="3.5" fill="#DFFFFC" stroke="#45C7D0" stroke-width="1.5"/>')
     else:
-        parts.append(text(384, 620, "Language data is not available yet.", 11, "#8FAFB6", 500))
+        parts.append(text(615, 474, "Contribution data unavailable", 12, "#8FAFB6", 500, "middle"))
 
-    parts.append(rounded_rect(878, 530, 300, 165, "url(#card)", "#85CED1", .25, 18))
-    parts.append(text(902, 563, "DEVELOPER PULSE", 12, "#DDFBFF", 700, letter=1.2))
-    if streak is None:
-        streak_value = "N/A"
-        streak_label = "CONTRIBUTION STREAK"
+    # Streak gauge.
+    parts.append(rounded_rect(885, 352, 175, 218, "url(#glassCard)", "#6BADE7", .32, 18))
+    parts.append(text(907, 383, "DEVELOPER PULSE", 10, "#E2FFFF", 750, letter=.8))
+    parts.append('<circle cx="972" cy="461" r="54" fill="none" stroke="#254552" stroke-width="12"/>')
+    if streak is not None:
+        circumference = 2 * 3.141592653589793 * 54
+        dash = min(streak, 30) / 30 * circumference
+        parts.append(f'<circle cx="972" cy="461" r="54" fill="none" stroke="url(#aqua)" stroke-width="12" stroke-linecap="round" stroke-dasharray="{dash:.1f} {circumference:.1f}" transform="rotate(-90 972 461)" filter="url(#glow)"/>')
+        streak_txt = str(streak)
     else:
-        streak_value = f"{streak} DAYS"
-        streak_label = "CURRENT STREAK"
-    parts.append(text(902, 612, streak_value, 28, "#85CED1", 750))
-    parts.append(text(902, 632, streak_label, 9, "#8FAFB6", 650, letter=.9))
-    if last_push:
-        try:
-            push_date = datetime.fromisoformat(last_push.replace("Z", "+00:00")).strftime("%b %d, %Y")
-        except ValueError:
-            push_date = "Not available"
-    else:
-        push_date = "Not available"
-    parts.append('<path d="M902 648 H1152" stroke="#85CED1" stroke-opacity=".18"/>')
-    parts.append(text(902, 672, "LATEST PUBLIC PUSH", 9, "#789BA4", 650, letter=.8))
-    parts.append(text(1152, 672, push_date, 10, "#D6EAEC", 600, "end"))
+        streak_txt = "—"
+    parts.append(text(972, 465, streak_txt, 27, "#E6FFFF", 800, "middle"))
+    parts.append(text(972, 487, "DAYS", 9, "#85CED1", 700, "middle", letter=1.2))
+    parts.append(text(972, 539, "CURRENT STREAK", 8, "#88AAB2", 650, "middle", letter=.7))
 
-    # Footer.
-    parts.append(text(68, 716, "NA7  ·  BUILDING USEFUL SOFTWARE", 9, "#85CED1", 650, letter=1.3))
-    parts.append(text(1170, 716, "POWERED BY GITHUB API  /  AUTO-UPDATED", 9, "#789BA4", 550, "end", letter=.8))
+    # Language composition.
+    parts.append(rounded_rect(1080, 352, 180, 218, "url(#glassCard)", "#A78BFA", .30, 18))
+    parts.append(text(1100, 383, "TOP LANGUAGES", 10, "#E2FFFF", 750, letter=.8))
+    if language_items and language_total:
+        bx, by, bw = 1100, 405, 140
+        cursor = bx
+        for lang, byte_count in language_items:
+            seg = bw * byte_count / language_total
+            col = LANG_COLORS.get(lang, PALETTE[(len(lang) + 2) % len(PALETTE)])
+            parts.append(f'<rect x="{cursor:.1f}" y="{by}" width="{seg:.1f}" height="9" rx="4" fill="{col}"/>')
+            cursor += seg
+        for idx, (lang, byte_count) in enumerate(language_items[:4]):
+            yy = 443 + idx * 27
+            col = LANG_COLORS.get(lang, PALETTE[(len(lang) + 2) % len(PALETTE)])
+            parts.append(f'<circle cx="1105" cy="{yy-4}" r="4" fill="{col}"/>')
+            parts.append(text(1117, yy, lang[:12], 9, "#D8EEEE", 600))
+            parts.append(text(1240, yy, f"{byte_count/language_total*100:.1f}%", 9, "#91B1B8", 600, "end"))
+    else:
+        parts.append(text(1170, 470, "No language data", 10, "#8FAFB6", 500, "middle"))
+
+    # Top repositories panel.
+    parts.append(rounded_rect(375, 590, 885, 112, "url(#glassCard)", "#85CED1", .28, 17))
+    parts.append(text(399, 620, "FEATURED REPOSITORIES", 11, "#E2FFFF", 800, letter=1.0))
+    parts.append(text(1235, 620, "PUBLIC PROJECTS", 8, "#85CED1", 650, "end", letter=.8))
+    if top_repos:
+        col_w = 275
+        for idx, repo in enumerate(top_repos):
+            rx = 399 + idx * 282
+            if idx:
+                parts.append(f'<path d="M{rx-13} 635 V684" stroke="#85CED1" stroke-opacity=".16"/>')
+            repo_name = str(repo.get("name", "Repository"))[:25]
+            repo_lang = str(repo.get("language") or "Code")[:16]
+            repo_stars = int(repo.get("stars", 0))
+            parts.append(text(rx, 653, repo_name, 11, "#E6FFFF", 700))
+            parts.append(text(rx, 675, repo_lang, 9, "#8DAFB7", 500))
+            parts.append(text(rx + col_w - 12, 675, f"★ {repo_stars}", 10, "#85CED1", 700, "end"))
+    else:
+        parts.append(text(399, 660, "Public repository data unavailable", 10, "#8FAFB6", 500))
+
+    # Footer inside the floating panel.
+    parts.append(text(137, 722, "NA7  /  BUILDING USEFUL SOFTWARE", 9, "#85CED1", 700, letter=1.1))
+    parts.append(text(1260, 722, "GITHUB API  ·  AUTO UPDATED", 9, "#789BA4", 600, "end", letter=.8))
     if demo:
-        parts.append('<rect x="1015" y="40" width="155" height="22" rx="11" fill="#7C3AED"/>')
-        parts.append(text(1092, 55, "DEMO DATA · PREVIEW", 9, "#FFFFFF", 700, "middle", letter=.7))
-    parts.append('</svg>')
+        parts.append('<rect x="1080" y="128" width="180" height="22" rx="11" fill="#7C3AED"/>')
+        parts.append(text(1170, 143, "DEMO DATA · PREVIEW", 9, "#FFFFFF", 700, "middle", letter=.7))
+    parts.append('</g></svg>')
     return "\n".join(parts)
-
 
 def collect_data(username: str) -> dict[str, Any]:
     now = datetime.now(timezone.utc)
@@ -417,6 +431,14 @@ def collect_data(username: str) -> dict[str, Any]:
         "stars": stars,
         "languages": languages,
         "contributions": calendar,
+        "top_repos": [
+            {
+                "name": repo.get("name", "Repository"),
+                "stars": int(repo.get("stargazers_count", 0)),
+                "language": repo.get("language") or "Code",
+            }
+            for repo in sorted(originals, key=lambda item: int(item.get("stargazers_count", 0)), reverse=True)[:3]
+        ],
         "last_push": last_push,
         "created_at": user.get("created_at", ""),
         "updated_label": now.strftime("SYNCED %Y-%m-%d  %H:%M UTC"),
@@ -447,6 +469,11 @@ def demo_data() -> dict[str, Any]:
         "stars": 24,
         "languages": {"Dart": 700000, "Python": 230000, "Rust": 180000, "TypeScript": 90000, "C++": 45000},
         "contributions": {"totalContributions": 1240, "weeks": weeks},
+        "top_repos": [
+            {"name": "mini_lang_compiler", "stars": 8, "language": "Dart"},
+            {"name": "nfa_2_dfa", "stars": 5, "language": "Dart"},
+            {"name": "AdobeConnectStudio", "stars": 3, "language": "Python"},
+        ],
         "last_push": now.isoformat(),
         "created_at": "2023-01-01T00:00:00Z",
         "updated_label": "LOCAL PREVIEW",
