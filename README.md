@@ -11,23 +11,78 @@
   <sub>Building practical software across mobile, backend, and developer tools.</sub>
 </p>
 
-<!-- GitShine Unified GitHub Dashboard -->
+<!-- ================================================== -->
+<!--              GITSHINE MAIN DASHBOARD               -->
+<!-- ================================================== -->
+
 <a href="https://gitshine.com/stats/7Na7iD7">
   <img
     width="100%"
     src="https://gitshine.com/card/7Na7iD7?theme=tokyonight"
-    alt="Navid Afzali GitHub Statistics - Contributions, Streaks, Stars and Top Languages"
+    alt="Navid Afzali GitHub Statistics"
   />
 </a>
 
 <br/><br/>
 
-<!-- Live GitHub Metrics -->
+<!-- GitShine Analytics -->
+<h3 align="center">GITHUB ANALYTICS</h3>
+
+<!-- Weekly Activity + Top Repositories -->
 <p align="center">
-  <img src="https://komarev.com/ghpvc/?username=7Na7iD7&color=8B5CF6&style=flat-square&label=Profile+Views" alt="Profile Views"/>
-  <img src="https://img.shields.io/github/followers/7Na7iD7?style=flat-square&color=8B5CF6&labelColor=0D1117&label=Followers" alt="Followers"/>
-  <img src="https://img.shields.io/github/last-commit/7Na7iD7/7Na7iD7?style=flat-square&color=8B5CF6&labelColor=0D1117&label=Last+Activity" alt="Last Activity"/>
+  <a href="https://gitshine.com/stats/7Na7iD7">
+    <img
+      width="49%"
+      src="https://gitshine.com/card/7Na7iD7?layout=week&theme=tokyonight"
+      alt="GitHub Weekly Activity"
+    />
+  </a>
+  <a href="https://gitshine.com/stats/7Na7iD7">
+    <img
+      width="49%"
+      src="https://gitshine.com/card/7Na7iD7?layout=repos&theme=tokyonight"
+      alt="Top GitHub Repositories"
+    />
+  </a>
 </p>
+
+<!-- Streak + Programming Languages -->
+<p align="center">
+  <a href="https://gitshine.com/stats/7Na7iD7">
+    <img
+      width="49%"
+      src="https://gitshine.com/card/7Na7iD7?layout=compact&theme=tokyonight"
+      alt="GitHub Contribution Streak"
+    />
+  </a>
+  <a href="https://gitshine.com/stats/7Na7iD7">
+    <img
+      width="49%"
+      src="https://gitshine.com/card/7Na7iD7?layout=languages&theme=tokyonight"
+      alt="Top Programming Languages"
+    />
+  </a>
+</p>
+
+<!-- GitHub Rank + Profile Views -->
+<p align="center">
+  <a href="https://gitshine.com/rank/7Na7iD7">
+    <img
+      width="49%"
+      src="https://gitshine.com/card/7Na7iD7?layout=rank&theme=tokyonight"
+      alt="GitHub Profile Rank"
+    />
+  </a>
+  <a href="https://gitshine.com/widgets">
+    <img
+      width="49%"
+      src="https://gitshine.com/views/7Na7iD7"
+      alt="GitHub Profile Views"
+    />
+  </a>
+</p>
+
+<br/>
 
 <!-- Current Status -->
 <table align="center">
