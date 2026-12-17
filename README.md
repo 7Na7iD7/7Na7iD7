@@ -4,28 +4,48 @@
 <!-- Professional Header with Custom Background -->
 <img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:0D1117,10:161B22,30:21262D,50:30363D,70:484F58,100:6E7681&height=250&section=header&text=NAVID%20AFZALI&fontSize=55&fontColor=FFFFFF&animation=fadeIn&fontAlignY=38&desc=Flutter%20Developer%20•%20Dart%20Specialist&descAlignY=58&descSize=22" alt="Navid Afzali"/>
 
-<!-- Professional Developer Introduction -->
-<h2>Flutter & Dart Developer</h2>
+<!-- Professional Developer Profile -->
+<div align="center">
 
-<p>
-  <img src="https://img.shields.io/badge/FLUTTER-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter"/>
-  <img src="https://img.shields.io/badge/DART-0175C2?style=for-the-badge&logo=dart&logoColor=white" alt="Dart"/>
-  <img src="https://img.shields.io/badge/PYTHON-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python"/>
-  <img src="https://img.shields.io/badge/RUST-CE412B?style=for-the-badge&logo=rust&logoColor=white" alt="Rust"/>
-</p>
+  <p>
+    <sub>SOFTWARE DEVELOPMENT & ENGINEERING</sub>
+  </p>
 
-<p>
-  <strong>Building Practical Software. Engineering Better Solutions.</strong>
+  <h1>Flutter & Dart Developer</h1>
+
+  <img
+    src="https://skillicons.dev/icons?i=flutter,dart,python,rust&theme=dark"
+    alt="Flutter, Dart, Python and Rust"
+  />
+
+  <br/><br/>
+  <h3>Building Ideas Into Reliable Software.</h3>
+
+  <p>
+    Engineering modern mobile applications, scalable backend systems,
+    <br/>
+    and practical developer tools with a focus on clean architecture.
+  </p>
+
   <br/>
-  <sub>
-    Developing across mobile applications, backend systems, and developer tools.
-  </sub>
-</p>
 
-<img src="https://capsule-render.vercel.app/api?type=rect&color=0:8B5CF6,50:6366F1,100:2563EB&height=2" width="70%" alt=""/>
+  <table align="center">
+    <tr>
+      <td align="center">
+        <sub><b>MOBILE DEVELOPMENT</b></sub>
+      </td>
+      <td align="center">◆</td>
+      <td align="center">
+        <sub><b>BACKEND ENGINEERING</b></sub>
+      </td>
+      <td align="center">◆</td>
+      <td align="center">
+        <sub><b>DEVELOPER TOOLS</b></sub>
+      </td>
+    </tr>
+  </table>
 
-<br/><br/>
-
+</div>
 <!-- ================================================== -->
 <!--              GITSHINE MAIN DASHBOARD               -->
 <!-- ================================================== -->
