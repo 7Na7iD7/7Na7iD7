@@ -82,20 +82,6 @@
   </a>
 </p>
 
-<br/>
-
-<!-- Current Status -->
-<table align="center">
-<tr>
-<td align="center">
-<img src="https://img.shields.io/badge/🚀_Currently-Building_Mobile_Apps-8B5CF6?style=for-the-badge&labelColor=0D1117" alt="Currently Building Mobile Apps"/>
-</td>
-<td align="center">
-<img src="https://img.shields.io/badge/🎯_Focus-Flutter_&_Dart-2563EB?style=for-the-badge&labelColor=0D1117" alt="Flutter and Dart Focus"/>
-</td>
-</tr>
-</table>
-
 </div>
 
 ---
