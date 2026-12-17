@@ -1,42 +1,42 @@
+
 <div align="center">
 
 <!-- Professional Header with Custom Background -->
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:0D1117,10:161B22,30:21262D,50:30363D,70:484F58,100:6E7681&height=250&section=header&text=NAVID%20AFZALI&fontSize=55&fontColor=FFFFFF&animation=fadeIn&fontAlignY=38&desc=Flutter%20Developer%20•%20Dart%20Specialist&descAlignY=58&descSize=22"/>
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:0D1117,10:161B22,30:21262D,50:30363D,70:484F58,100:6E7681&height=250&section=header&text=NAVID%20AFZALI&fontSize=55&fontColor=FFFFFF&animation=fadeIn&fontAlignY=38&desc=Flutter%20Developer%20•%20Dart%20Specialist&descAlignY=58&descSize=22" alt="Navid Afzali"/>
 
-<!-- Clean Typing Animation -->
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=24&duration=3000&pause=1000&color=58A6FF&center=true&vCenter=true&multiline=true&width=600&height=100&lines=🚀+Flutter+Mobile+Developer;🎯+Dart+Programming+Specialist;⚡+Cross-Platform+App+Expert;💡+Building+Amazing+Mobile+Apps" alt="Typing Animation" />
+<!-- Professional Introduction -->
+<p align="center">
+  <strong>Flutter & Dart Developer | Python | Rust</strong>
+  <br/>
+  <sub>Building practical software across mobile, backend, and developer tools.</sub>
+</p>
 
-<!-- Real GitHub Statistics Dashboard -->
-<table align="center" style="border: none; margin: 30px 0;">
-<tr>
-<td align="center">
-<img height="180em" src="https://github-readme-stats.vercel.app/api?username=7Na7iD7&show_icons=true&theme=github_dark&include_all_commits=true&count_private=true&hide_border=true&bg_color=0D1117&title_color=58A6FF&icon_color=58A6FF&text_color=C9D1D9"/>
-</td>
-<td align="center">
-<img height="180em" src="https://github-readme-stats.vercel.app/api/top-langs/?username=7Na7iD7&layout=compact&theme=github_dark&hide_border=true&bg_color=0D1117&title_color=58A6FF&text_color=C9D1D9&langs_count=6"/>
-</td>
-</tr>
-</table>
+<!-- GitShine Unified GitHub Dashboard -->
+<a href="https://gitshine.com/stats/7Na7iD7">
+  <img
+    width="100%"
+    src="https://gitshine.com/card/7Na7iD7?theme=tokyonight"
+    alt="Navid Afzali GitHub Statistics - Contributions, Streaks, Stars and Top Languages"
+  />
+</a>
+
+<br/><br/>
 
 <!-- Live GitHub Metrics -->
-<div style="margin: 20px 0;">
-<img src="https://komarev.com/ghpvc/?username=7Na7iD7&color=58A6FF&style=flat-square&label=Profile+Views"/>
-<img src="https://img.shields.io/github/followers/7Na7iD7?style=flat-square&color=58A6FF&labelColor=0D1117&label=Followers"/>
-<img src="https://img.shields.io/github/stars/7Na7iD7?style=flat-square&color=58A6FF&labelColor=0D1117&label=Total+Stars"/>
-<img src="https://img.shields.io/github/last-commit/7Na7iD7/7Na7iD7?style=flat-square&color=58A6FF&labelColor=0D1117&label=Last+Activity"/>
-</div>
-
-<!-- GitHub Activity Graph -->
-<img width="100%" src="https://github-readme-activity-graph.vercel.app/graph?username=7Na7iD7&theme=github-compact&bg_color=0D1117&color=58A6FF&line=58A6FF&point=FFFFFF&area_color=58A6FF&area=true&hide_border=true"/>
+<p align="center">
+  <img src="https://komarev.com/ghpvc/?username=7Na7iD7&color=8B5CF6&style=flat-square&label=Profile+Views" alt="Profile Views"/>
+  <img src="https://img.shields.io/github/followers/7Na7iD7?style=flat-square&color=8B5CF6&labelColor=0D1117&label=Followers" alt="Followers"/>
+  <img src="https://img.shields.io/github/last-commit/7Na7iD7/7Na7iD7?style=flat-square&color=8B5CF6&labelColor=0D1117&label=Last+Activity" alt="Last Activity"/>
+</p>
 
 <!-- Current Status -->
-<table align="center" style="border: none; margin: 20px 0;">
+<table align="center">
 <tr>
 <td align="center">
-<img src="https://img.shields.io/badge/🚀_Currently-Building_Mobile_Apps-58A6FF?style=for-the-badge&labelColor=0D1117"/>
+<img src="https://img.shields.io/badge/🚀_Currently-Building_Mobile_Apps-8B5CF6?style=for-the-badge&labelColor=0D1117" alt="Currently Building Mobile Apps"/>
 </td>
 <td align="center">
-<img src="https://img.shields.io/badge/🎯_Focus-Flutter_&_Dart-F85149?style=for-the-badge&labelColor=0D1117"/>
+<img src="https://img.shields.io/badge/🎯_Focus-Flutter_&_Dart-2563EB?style=for-the-badge&labelColor=0D1117" alt="Flutter and Dart Focus"/>
 </td>
 </tr>
 </table>
@@ -45,38 +45,36 @@
 
 ---
 
-## 🏆  Skills
-
-</div>
+## 🏆 Skills
 
 <table align="center">
 <tr>
 <td align="center" width="20%">
-<img width="70" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/flutter/flutter-original.svg"/>
+<img width="70" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/flutter/flutter-original.svg" alt="Flutter"/>
 <br/><strong>Flutter Expert</strong>
 <br/><sub>Mobile & Web Apps</sub>
 <br/><sub>Cross-platform Development</sub>
 </td>
 <td align="center" width="20%">
-<img width="70" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/rust/rust-original.svg"/>
+<img width="70" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/rust/rust-original.svg" alt="Rust"/>
 <br/><strong>Rust (Axum)</strong>
 <br/><sub>Real-Time Backends</sub>
 <br/><sub>WebSocket & Auth Systems</sub>
 </td>
 <td align="center" width="20%">
-<img width="70" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/supabase/supabase-original.svg"/>
+<img width="70" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/supabase/supabase-original.svg" alt="Supabase"/>
 <br/><strong>Supabase</strong>
 <br/><sub>Postgres, RLS & Auth</sub>
 <br/><sub>Edge Functions (Deno/TS)</sub>
 </td>
 <td align="center" width="20%">
-<img width="70" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg"/>
+<img width="70" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" alt="Python"/>
 <br/><strong>Python Developer</strong>
 <br/><sub>Automation Specialist</sub>
 <br/><sub>Scripting Expert</sub>
 </td>
 <td align="center" width="20%">
-<img width="70" src="https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png"/>
+<img width="70" src="https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png" alt="GitHub"/>
 <br/><strong>Git & GitHub</strong>
 <br/><sub>Version Control Master</sub>
 <br/><sub>CI/CD & Collaboration</sub>
@@ -90,13 +88,13 @@
 
 <p>
 <a href="https://t.me/Na7iDd" target="_blank">
-  <img src="https://img.shields.io/badge/💬_Telegram-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white&labelColor=1a1a1a"/>
+  <img src="https://img.shields.io/badge/💬_Telegram-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white&labelColor=1a1a1a" alt="Telegram"/>
 </a>
 <a href="https://linkedin.com/in/navidafzali" target="_blank">
-  <img src="https://img.shields.io/badge/💼_LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white&labelColor=1a1a1a"/>
+  <img src="https://img.shields.io/badge/💼_LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white&labelColor=1a1a1a" alt="LinkedIn"/>
 </a>
 <a href="https://instagram.com/na7id_afzali" target="_blank">
-  <img src="https://img.shields.io/badge/📸_Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white&labelColor=1a1a1a"/>
+  <img src="https://img.shields.io/badge/📸_Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white&labelColor=1a1a1a" alt="Instagram"/>
 </a>
 </p>
 
@@ -105,24 +103,22 @@
 <table align="center">
 <tr>
 <td align="center" width="33%">
-<img src="https://img.shields.io/badge/MOBILE_APPS-Flutter-00D9FF?style=for-the-badge&labelColor=1a1a1a"/>
+<img src="https://img.shields.io/badge/MOBILE_APPS-Flutter-00D9FF?style=for-the-badge&labelColor=1a1a1a" alt="Flutter Development"/>
 <br/><strong>Flutter Development</strong>
 <br/><sub>Cross-platform • Material Design • Performance</sub>
 </td>
 <td align="center" width="33%">
-<img src="https://img.shields.io/badge/AUTOMATION-Python-FFD700?style=for-the-badge&labelColor=1a1a1a"/>
+<img src="https://img.shields.io/badge/AUTOMATION-Python-FFD700?style=for-the-badge&labelColor=1a1a1a" alt="Python Automation"/>
 <br/><strong>Python Scripting</strong>
 <br/><sub>Automation • Task Management • Problem Solving</sub>
 </td>
 <td align="center" width="33%">
-<img src="https://img.shields.io/badge/VERSION_CONTROL-Git-FF6B6B?style=for-the-badge&labelColor=1a1a1a"/>
+<img src="https://img.shields.io/badge/VERSION_CONTROL-Git-FF6B6B?style=for-the-badge&labelColor=1a1a1a" alt="Git and GitHub"/>
 <br/><strong>Git & GitHub</strong>
 <br/><sub>Workflows • Collaboration • Best Practices</sub>
 </td>
 </tr>
 </table>
-
-</div>
 
 ---
 
@@ -135,6 +131,7 @@
 <td width="50%" align="center">
 
 ### 🧠 Developer Profile
+
 ```json
 {
   "preferred_languages": ["Dart", "Rust", "Python"],
@@ -152,19 +149,22 @@
 <td width="50%" align="center">
 
 ### 💭 Developer Philosophy
-> **"Every line of code is an opportunity to make 
-> something better than it was before."**
+
+> **"Every line of code is an opportunity to make something better than it was before."**
 
 **Current Mood:**
+
 Building amazing things with Flutter! 🚀
 
 **Fun Fact:**
-I believe the best mobile apps are those that 
-solve real problems elegantly! ✨
+
+I believe the best mobile apps are those that solve real problems elegantly! ✨
 
 </td>
 </tr>
 </table>
+
+</div>
 
 ---
 
@@ -172,10 +172,10 @@ solve real problems elegantly! ✨
 
 ### 🚀 Ready to Build Something Amazing Together?
 
-<img src="https://media.giphy.com/media/26tn33aiTi1jkl6H6/giphy.gif" width="300"/>
+<img src="https://media.giphy.com/media/26tn33aiTi1jkl6H6/giphy.gif" width="300" alt="Developer animation"/>
 
 **"Let's create mobile applications that make a difference!"**
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:00D9FF,50:0099FF,100:0066CC&height=120&section=footer&text=Thanks%20for%20Visiting!&fontSize=24&fontColor=FFFFFF&animation=fadeIn&fontAlignY=75"/>
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:00D9FF,50:0099FF,100:0066CC&height=120&section=footer&text=Thanks%20for%20Visiting!&fontSize=24&fontColor=FFFFFF&animation=fadeIn&fontAlignY=75" alt="Thanks for visiting"/>
 
 </div>
