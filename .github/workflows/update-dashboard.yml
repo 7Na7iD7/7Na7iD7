@@ -1,0 +1,45 @@
+name: Update NA7 Live GitHub Dashboard
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: na7-live-dashboard
+  cancel-in-progress: false
+
+jobs:
+  update-dashboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout profile repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate live dashboard
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_USERNAME: 7Na7iD7
+          DASHBOARD_OUTPUT: assets/na7-dashboard.svg
+        run: python scripts/generate_dashboard.py
+
+      - name: Commit dashboard when changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/na7-dashboard.svg
+          if git diff --cached --quiet; then
+            echo "Dashboard is already up to date."
+          else
+            git commit -m "chore: update live GitHub dashboard"
+            git push
+          fi
