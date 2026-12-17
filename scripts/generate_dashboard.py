@@ -4,6 +4,7 @@ import html
 import json
 import os
 import random
+import re
 import sys
 import urllib.error
 import urllib.parse
@@ -58,6 +59,49 @@ def fetch_user(username: str) -> dict[str, Any]:
     if not isinstance(user, dict) or "login" not in user:
         raise RuntimeError(f"GitHub user '{username}' was not found or returned an invalid response.")
     return user
+
+
+def fetch_profile_views(username: str) -> int | None:
+    """Fetch the Komarev profile-view counter SVG and extract its numeric value.
+
+    This is a best-effort external counter. It may be unavailable, so the
+    dashboard renders an em dash rather than inventing a value.
+    """
+    url = (
+        "https://komarev.com/ghpvc/"
+        f"?username={urllib.parse.quote(username)}&style=flat"
+    )
+    request = urllib.request.Request(
+        url,
+        headers={
+            "Accept": "image/svg+xml",
+            "User-Agent": "NA7-Live-Profile-Dashboard/1.0",
+        },
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            svg = response.read().decode("utf-8", errors="replace")
+        # The badge uses SVG <text> nodes. Read only their visible text so
+        # dimensions, color values, and other numbers are never mistaken for views.
+        text_nodes = re.findall(r"<text\b[^>]*>(.*?)</text>", svg, flags=re.IGNORECASE | re.DOTALL)
+        candidates: list[int] = []
+        for node in text_nodes:
+            visible = re.sub(r"<[^>]+>", "", node)
+            visible = html.unescape(visible).strip().replace(",", "")
+            if visible.isdigit():
+                candidates.append(int(visible))
+        if candidates:
+            return candidates[-1]
+        # A few SVG renderers encode the value as an aria-label/title.
+        for match in re.findall(r"(?:views|message|count)[^0-9]{0,24}([0-9][0-9,]*)", svg, flags=re.IGNORECASE):
+            try:
+                return int(match.replace(",", ""))
+            except ValueError:
+                pass
+        print("Warning: profile-view counter returned no readable number.", file=sys.stderr)
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        print(f"Warning: profile-view counter unavailable: {exc}", file=sys.stderr)
+    return None
 
 
 def fetch_repositories(username: str) -> list[dict[str, Any]]:
@@ -182,6 +226,32 @@ def short_number(value: int) -> str:
     return f"{value:,}"
 
 
+def relative_activity_label(timestamp: str | None) -> str:
+    """Format the latest public repository push as a compact relative label."""
+    if not timestamp:
+        return "NO RECENT PUSH"
+    try:
+        value = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+        if value.tzinfo is None:
+            value = value.replace(tzinfo=timezone.utc)
+        seconds = max(0, int((datetime.now(timezone.utc) - value.astimezone(timezone.utc)).total_seconds()))
+    except (TypeError, ValueError):
+        return "DATE UNAVAILABLE"
+    if seconds < 90:
+        return "JUST NOW"
+    if seconds < 3600:
+        return f"{seconds // 60}M AGO"
+    if seconds < 86400:
+        return f"{seconds // 3600}H AGO"
+    if seconds < 7 * 86400:
+        return f"{seconds // 86400}D AGO"
+    if seconds < 30 * 86400:
+        return f"{seconds // (7 * 86400)}W AGO"
+    if seconds < 365 * 86400:
+        return f"{seconds // (30 * 86400)}MO AGO"
+    return f"{seconds // (365 * 86400)}Y AGO"
+
+
 def contribution_level(count: int) -> str:
     if count <= 0:
         return "#10252B"
@@ -224,14 +294,17 @@ def render_dashboard(data: dict[str, Any], demo: bool = False) -> str:
     language_items = sorted(languages.items(), key=lambda item: item[1], reverse=True)[:5]
     language_total = sum(languages.values())
     last_push = data.get("last_push")
+    profile_views = data.get("profile_views")
+    profile_views_text = short_number(int(profile_views)) if isinstance(profile_views, int) else "—"
+    last_activity_text = esc(data.get("last_activity_label") or relative_activity_label(last_push))
     created = data.get("created_at", "")[:4] or "—"
     updated = esc(data.get("updated_label", "LIVE SYNC"))
     top_repos: list[dict[str, Any]] = data.get("top_repos", [])[:3]
 
     parts: list[str] = []
-    parts.append('''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 850" role="img" aria-labelledby="title desc">
+    parts.append('''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1120" role="img" aria-labelledby="title desc">
 <title id="title">NA7 — Deep Space GitHub Dashboard</title>
-<desc id="desc">A live, space-inspired glass dashboard with GitHub contributions, repository stars, followers, programming languages, streak, and top repositories.</desc>
+<desc id="desc">A live, space-inspired glass dashboard with GitHub profile views, followers, latest repository activity, contributions, stars, languages, streak, and developer focus.</desc>
 <defs>
   <linearGradient id="space" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#030711"/><stop offset=".48" stop-color="#071A24"/><stop offset="1" stop-color="#0A1024"/></linearGradient>
   <radialGradient id="nebulaA"><stop offset="0" stop-color="#25C7D1" stop-opacity=".30"/><stop offset=".42" stop-color="#147B9A" stop-opacity=".13"/><stop offset="1" stop-color="#071A24" stop-opacity="0"/></radialGradient>
@@ -251,7 +324,7 @@ def render_dashboard(data: dict[str, Any], demo: bool = False) -> str:
     # Star field and orbital trails.
     rng = random.Random(2027)
     for _ in range(185):
-        sx, sy = rng.randint(8, 1392), rng.randint(8, 842)
+        sx, sy = rng.randint(8, 1392), rng.randint(8, 1112)
         sr = rng.choice([.6, .8, 1.0, 1.3, 1.7])
         opacity = rng.uniform(.18, .78)
         parts.append(f'<circle cx="{sx}" cy="{sy}" r="{sr}" fill="#DDFBFF" opacity="{opacity:.2f}"/>')
@@ -260,12 +333,14 @@ def render_dashboard(data: dict[str, Any], demo: bool = False) -> str:
     parts.append('<ellipse cx="1125" cy="125" rx="112" ry="54" fill="none" stroke="#85CED1" stroke-opacity=".18" stroke-width="2" transform="rotate(-22 1125 125)"/>')
     parts.append('<circle cx="1125" cy="125" r="47" fill="url(#nebulaA)"/>')
     parts.append('<circle cx="1215" cy="89" r="3" fill="#B8FFFA" filter="url(#glow)"/>')
+    parts.append('<ellipse cx="900" cy="900" rx="600" ry="150" fill="url(#nebulaA)" opacity=".55"/>')
+    parts.append('<path d="M-30 970 C260 820 470 810 700 900 S1120 1040 1450 875" fill="none" stroke="#85CED1" stroke-opacity=".16" stroke-width="1.7" filter="url(#glow)"/>')
 
     # Layered glass panels create the floating / dimensional look.
-    parts.append('<g transform="translate(34 -30) rotate(3 700 425)" opacity=".55"><rect x="112" y="151" width="1180" height="610" rx="34" fill="#0E2635" stroke="#85CED1" stroke-opacity=".30" stroke-width="2"/></g>')
-    parts.append('<g transform="translate(-5 38) rotate(-2.5 700 425)" opacity=".40"><rect x="112" y="151" width="1180" height="610" rx="34" fill="#101A35" stroke="#7288EF" stroke-opacity=".32" stroke-width="2"/></g>')
+    parts.append('<g transform="translate(34 -30) rotate(3 700 425)" opacity=".55"><rect x="112" y="151" width="1180" height="900" rx="34" fill="#0E2635" stroke="#85CED1" stroke-opacity=".30" stroke-width="2"/></g>')
+    parts.append('<g transform="translate(-5 38) rotate(-2.5 700 425)" opacity=".40"><rect x="112" y="151" width="1180" height="900" rx="34" fill="#101A35" stroke="#7288EF" stroke-opacity=".32" stroke-width="2"/></g>')
     parts.append('<g transform="matrix(1,-0.025,0.055,1,-7,44)" filter="url(#shadow)">')
-    parts.append('<rect x="100" y="118" width="1200" height="620" rx="30" fill="url(#glass)" stroke="#A8F5F1" stroke-opacity=".56" stroke-width="2"/>')
+    parts.append('<rect x="100" y="118" width="1200" height="900" rx="30" fill="url(#glass)" stroke="#A8F5F1" stroke-opacity=".56" stroke-width="2"/>')
     parts.append('<path d="M130 120 H1260" stroke="#D8FFFF" stroke-opacity=".32" stroke-width="1.4"/>')
     parts.append('<path d="M102 154 Q102 119 137 119 H1265" fill="none" stroke="#85CED1" stroke-opacity=".45" stroke-width="1.3" filter="url(#glow)"/>')
 
@@ -278,7 +353,7 @@ def render_dashboard(data: dict[str, Any], demo: bool = False) -> str:
     parts.append('<path d="M137 211 H1260" stroke="#85CED1" stroke-opacity=".22"/>')
 
     # Left profile rail.
-    parts.append(rounded_rect(130, 232, 220, 470, "url(#glassCard)", "#85CED1", .36, 20))
+    parts.append(rounded_rect(130, 232, 220, 720, "url(#glassCard)", "#85CED1", .36, 20))
     parts.append('<circle cx="240" cy="316" r="66" fill="#5BD6D5" opacity=".11" filter="url(#glow)"/>')
     parts.append('<circle cx="240" cy="307" r="48" fill="#0D303A" stroke="url(#aqua)" stroke-width="2.7"/>')
     parts.append('<circle cx="240" cy="307" r="40" fill="none" stroke="#85CED1" stroke-opacity=".30"/>')
@@ -297,12 +372,24 @@ def render_dashboard(data: dict[str, Any], demo: bool = False) -> str:
     parts.append('<path d="M157 646 H323" stroke="#85CED1" stroke-opacity=".20"/>')
     parts.append('<circle cx="166" cy="673" r="4.5" fill="#80E8CD" filter="url(#glow)"/>')
     parts.append(text(180, 677, f"ON GITHUB SINCE {created}", 9, "#A5C7CE", 650, letter=.6))
+    parts.append('<path d="M157 704 H323" stroke="#85CED1" stroke-opacity=".20"/>')
+    # Editorial principles panel: a visual signature, separate from the live status cards.
+    parts.append(rounded_rect(149, 723, 182, 208, "url(#glassCard)", "#85CED1", .28, 13))
+    parts.append(text(165, 751, "ENGINEERING", 8, "#85CED1", 800, letter=1.05))
+    parts.append(text(165, 770, "MINDSET", 13, "#F0FFFF", 800, letter=.7))
+    parts.append('<path d="M174 798 V886" stroke="#85CED1" stroke-opacity=".38" stroke-width="1.5" stroke-dasharray="3 5"/>')
+    for cy, num, label, accent in [(803, "01", "BUILD", "#85CED1"), (844, "02", "REFINE", "#66BFE0"), (885, "03", "SHIP", "#A78BFA")]:
+        parts.append(f'<circle cx="174" cy="{cy}" r="10" fill="{accent}" fill-opacity=".13" stroke="{accent}" stroke-opacity=".72"/>')
+        parts.append(text(174, cy + 3, num, 7, accent, 800, "middle"))
+        parts.append(text(194, cy + 4, label, 10, "#E6FFFF", 750, letter=.9))
+    parts.append('<path d="M165 907 H315" stroke="#85CED1" stroke-opacity=".18"/>')
+    parts.append(text(165, 922, "ITERATE WITH PURPOSE", 7, "#8EAFB7", 650, letter=.65))
 
     # KPI cards.
     kpis = [
         ("CONTRIBUTIONS", short_number(int(contribution_total)) if contribution_total is not None else "N/A", "LAST 12 MONTHS", "#85CED1"),
         ("TOTAL STARS", short_number(stars), "PUBLIC REPOSITORIES", "#A78BFA"),
-        ("FOLLOWERS", short_number(followers), "COMMUNITY", "#66BFE0"),
+        ("LANGUAGES", str(len(language_items)), "DETECTED IN PUBLIC CODE", "#66BFE0"),
         ("PUBLIC REPOS", short_number(public_repos), "OPEN SOURCE", "#64D6B2"),
     ]
     kpi_xs = [375, 596, 817, 1038]
@@ -404,9 +491,54 @@ def render_dashboard(data: dict[str, Any], demo: bool = False) -> str:
     else:
         parts.append(text(399, 660, "Public repository data unavailable", 10, "#8FAFB6", 500))
 
+    # Premium live-presence panel: real metrics + carefully styled developer status.
+    parts.append(text(399, 754, "PROFILE PRESENCE", 11, "#E2FFFF", 800, letter=1.15))
+    parts.append(text(1235, 754, "LIVE SIGNALS  /  NA7", 8, "#85CED1", 700, "end", letter=.8))
+
+    metric_cards = [
+        (375, "PROFILE VIEWS", profile_views_text, "VISITOR COUNTER", "#85CED1", "eye"),
+        (672, "FOLLOWERS", short_number(followers), "GITHUB COMMUNITY", "#69C9D7", "users"),
+        (969, "LAST ACTIVITY", last_activity_text, "LATEST PUBLIC PUSH", "#A78BFA", "activity"),
+    ]
+    for mx, label, value, caption, accent, icon_kind in metric_cards:
+        parts.append(rounded_rect(mx, 770, 280, 91, "url(#glassCard)", accent, .32, 15))
+        parts.append(f'<path d="M{mx+16} 771 H{mx+264}" stroke="{accent}" stroke-opacity=".64" stroke-width="2"/>')
+        parts.append(text(mx + 18, 795, label, 8, "#9ABBC2", 800, letter=.95))
+        # Icon well and hand-drawn vector glyphs.
+        parts.append(f'<rect x="{mx+225}" y="783" width="38" height="38" rx="11" fill="{accent}" fill-opacity=".12" stroke="{accent}" stroke-opacity=".28"/>')
+        if icon_kind == "eye":
+            parts.append(f'<path d="M{mx+233} 802 Q{mx+244} 789 {mx+255} 802 Q{mx+244} 815 {mx+233} 802 Z" fill="none" stroke="{accent}" stroke-width="1.7"/><circle cx="{mx+244}" cy="802" r="3.2" fill="{accent}"/>')
+        elif icon_kind == "users":
+            parts.append(f'<circle cx="{mx+241}" cy="797" r="4" fill="none" stroke="{accent}" stroke-width="1.6"/><circle cx="{mx+252}" cy="800" r="3" fill="none" stroke="{accent}" stroke-width="1.4"/><path d="M{mx+233} 813 Q{mx+241} 803 {mx+249} 813 M{mx+248} 812 Q{mx+253} 806 {mx+258} 812" fill="none" stroke="{accent}" stroke-width="1.6" stroke-linecap="round"/>')
+        else:
+            parts.append(f'<path d="M{mx+233} 808 L{mx+240} 801 L{mx+246} 805 L{mx+255} 792" fill="none" stroke="{accent}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M{mx+249} 792 H{mx+255} V798" fill="none" stroke="{accent}" stroke-width="1.6"/>')
+        value_size = 21 if len(value) > 9 else 27
+        parts.append(text(mx + 18, 831, value, value_size, accent, 800))
+        parts.append(text(mx + 18, 849, caption, 7, "#789DA6", 650, letter=.85))
+
+    # Two high-end status cards, not external badges.
+    status_y = 877
+    parts.append(rounded_rect(375, status_y, 427, 82, "url(#glassCard)", "#85CED1", .31, 15))
+    parts.append('<circle cx="411" cy="918" r="21" fill="#85CED1" fill-opacity=".11" stroke="#85CED1" stroke-opacity=".42"/>')
+    parts.append('<rect x="403" y="906" width="16" height="25" rx="3" fill="none" stroke="#C9FFFA" stroke-width="1.5"/><path d="M408 927 H414" stroke="#C9FFFA" stroke-width="1.3" stroke-linecap="round"/>')
+    parts.append(text(447, 902, "CURRENTLY BUILDING", 8, "#85CED1", 800, letter=1.0))
+    parts.append(text(447, 927, "Mobile Applications", 16, "#F0FFFF", 750))
+    parts.append(text(447, 944, "CROSS-PLATFORM  /  FLUTTER", 7, "#8EAFB7", 650, letter=.7))
+    parts.append('<rect x="735" y="891" width="51" height="20" rx="10" fill="#85CED1" fill-opacity=".13" stroke="#85CED1" stroke-opacity=".32"/>')
+    parts.append(text(760.5, 905, "BUILD", 7, "#BFFFF9", 800, "middle", letter=.7))
+
+    parts.append(rounded_rect(817, status_y, 443, 82, "url(#glassCard)", "#8C9AF0", .31, 15))
+    parts.append('<circle cx="854" cy="918" r="21" fill="#8194F0" fill-opacity=".12" stroke="#8194F0" stroke-opacity=".44"/>')
+    parts.append('<path d="M854 904 L858 914 L868 918 L858 922 L854 932 L850 922 L840 918 L850 914 Z" fill="none" stroke="#C9D5FF" stroke-width="1.5" stroke-linejoin="round"/>')
+    parts.append(text(891, 902, "TECHNICAL FOCUS", 8, "#A9B6FF", 800, letter=1.0))
+    parts.append(text(891, 927, "Flutter & Dart", 16, "#F0F2FF", 750))
+    parts.append(text(891, 944, "UI ENGINEERING  /  APP ARCHITECTURE", 7, "#9AA7C4", 650, letter=.45))
+    parts.append('<rect x="1192" y="891" width="52" height="20" rx="10" fill="#8194F0" fill-opacity=".13" stroke="#8194F0" stroke-opacity=".32"/>')
+    parts.append(text(1218, 905, "FOCUS", 7, "#D5DBFF", 800, "middle", letter=.7))
+
     # Footer inside the floating panel.
-    parts.append(text(137, 722, "NA7  /  BUILDING USEFUL SOFTWARE", 9, "#85CED1", 700, letter=1.1))
-    parts.append(text(1260, 722, "GITHUB API  ·  AUTO UPDATED", 9, "#789BA4", 600, "end", letter=.8))
+    parts.append(text(137, 1000, "NA7  /  BUILDING USEFUL SOFTWARE", 9, "#85CED1", 700, letter=1.1))
+    parts.append(text(1260, 1000, "GITHUB API  ·  AUTO UPDATED", 9, "#789BA4", 600, "end", letter=.8))
     if demo:
         parts.append('<rect x="1080" y="128" width="180" height="22" rx="11" fill="#7C3AED"/>')
         parts.append(text(1170, 143, "DEMO DATA · PREVIEW", 9, "#FFFFFF", 700, "middle", letter=.7))
@@ -419,14 +551,17 @@ def collect_data(username: str) -> dict[str, Any]:
     repos = fetch_repositories(username)
     originals = [repo for repo in repos if not repo.get("fork", False)]
     stars = sum(int(repo.get("stargazers_count", 0)) for repo in originals)
-    last_push_values = [repo.get("pushed_at") for repo in repos if repo.get("pushed_at")]
+    last_push_values = [repo.get("pushed_at") for repo in originals if repo.get("pushed_at")]
     last_push = max(last_push_values) if last_push_values else None
+    profile_views = fetch_profile_views(username)
     calendar = fetch_contributions(username, now)
     languages = fetch_languages(repos)
     return {
         "username": username,
         "name": user.get("name") or username,
         "followers": int(user.get("followers", 0)),
+        "profile_views": profile_views,
+        "last_activity_label": relative_activity_label(last_push),
         "public_repos": int(user.get("public_repos", len(repos))),
         "stars": stars,
         "languages": languages,
@@ -465,6 +600,8 @@ def demo_data() -> dict[str, Any]:
         "username": USERNAME,
         "name": "Navid Afzali",
         "followers": 22,
+        "profile_views": 1175,
+        "last_activity_label": "2H AGO",
         "public_repos": 49,
         "stars": 24,
         "languages": {"Dart": 700000, "Python": 230000, "Rust": 180000, "TypeScript": 90000, "C++": 45000},
@@ -474,7 +611,7 @@ def demo_data() -> dict[str, Any]:
             {"name": "nfa_2_dfa", "stars": 5, "language": "Dart"},
             {"name": "AdobeConnectStudio", "stars": 3, "language": "Python"},
         ],
-        "last_push": now.isoformat(),
+        "last_push": (now - timedelta(hours=2)).isoformat(),
         "created_at": "2023-01-01T00:00:00Z",
         "updated_label": "LOCAL PREVIEW",
     }
